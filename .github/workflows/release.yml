@@ -1,0 +1,66 @@
+# Push a tag like v0.6.0.0 to publish: builds the plugin, attaches the zip to a GitHub release,
+# and adds the version to manifest.json on main so Jellyfin servers see the update.
+# Bump the version in build.yaml and the .csproj (and the changelog in build.yaml) first.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Read version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          grep -q "^version: \"$VERSION\"$" build.yaml \
+            || { echo "::error::Tag $GITHUB_REF_NAME does not match the version in build.yaml"; exit 1; }
+          grep -q "<AssemblyVersion>$VERSION</AssemblyVersion>" Jellyfin.Plugin.MusicRating/Jellyfin.Plugin.MusicRating.csproj \
+            || { echo "::error::Tag $GITHUB_REF_NAME does not match AssemblyVersion in the .csproj"; exit 1; }
+          {
+            echo "VERSION=$VERSION"
+            echo "TARGET_ABI=$(sed -n 's/^targetAbi: "\(.*\)"$/\1/p' build.yaml)"
+            echo "CHANGELOG<<CHANGELOG_EOF"
+            sed -n '/^changelog: >/,$p' build.yaml | tail -n +2 | sed 's/^  //'
+            echo "CHANGELOG_EOF"
+          } >> "$GITHUB_ENV"
+
+      - run: dotnet build -c Release
+
+      - name: Package
+        run: |
+          ZIP="musicrating_${VERSION}.zip"
+          mkdir -p artifacts
+          zip -j "artifacts/$ZIP" Jellyfin.Plugin.MusicRating/bin/Release/net9.0/Jellyfin.Plugin.MusicRating.dll
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+          echo "CHECKSUM=$(md5sum "artifacts/$ZIP" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "artifacts/$ZIP" --title "Music Rating $VERSION" --notes "$CHANGELOG"
+
+      - name: Add the version to manifest.json on main
+        run: |
+          git checkout main
+          git pull --ff-only origin main
+          python3 .github/scripts/update-manifest.py manifest.json "$VERSION" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${ZIP}" \
+            "$CHECKSUM" "$TARGET_ABI" "$CHANGELOG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "Add Music Rating $VERSION to manifest.json"
+          git push origin main

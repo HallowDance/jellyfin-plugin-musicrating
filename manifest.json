@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "d158638f-f8c3-4172-acfe-487de4292d2c",
+    "name": "Music Rating",
+    "description": "Rate songs on melody, instrumentation, storytelling and atmosphere, with a production bonus, straight from the Jellyfin web player.",
+    "overview": "Rate songs on melody, instrumentation, storytelling and atmosphere",
+    "owner": "HallowDance",
+    "category": "General",
+    "versions": []
+  }
+]
