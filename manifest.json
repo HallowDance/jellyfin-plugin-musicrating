@@ -6,6 +6,15 @@
     "overview": "Rate songs on melody, instrumentation, storytelling and atmosphere",
     "owner": "HallowDance",
     "category": "General",
-    "versions": []
+    "versions": [
+      {
+        "version": "0.5.0.0",
+        "changelog": "First public release. Rate songs from the now-playing bar (the song that just\nfinished stays rateable for 30 seconds), browse your ratings and statistics\nfrom \"Music Ratings\" in the side menu, and import ratings from the old\nMusic Rating Flask app.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/HallowDance/jellyfin-plugin-musicrating/releases/download/v0.5.0.0/musicrating_0.5.0.0.zip",
+        "checksum": "40b4f036fded7f879199a7fa550ef6d2",
+        "timestamp": "2026-12-02T15:03:34Z"
+      }
+    ]
   }
 ]
