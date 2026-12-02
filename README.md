@@ -7,6 +7,8 @@ or +0.5. The overall score is the average of the four ratings plus the bonus.
 You rate songs while you listen: there's a star next to the heart on the now-playing bar. The
 rating dialogs use Jellyfin's own styling and pick up your theme's colours.
 
+![Rating a song from the now-playing bar, switching to the song that just finished, then browsing ratings and statistics](docs/demo.gif)
+
 This project started as a standalone Flask web app that read the current track from Spotify or
 Jellyfin. It's now a Jellyfin plugin. The old app is still in the git history (last commit
 `b4a04d8`), and you can [import its ratings](#importing-ratings-from-the-old-flask-app).
